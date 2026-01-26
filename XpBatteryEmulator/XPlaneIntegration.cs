@@ -72,23 +72,23 @@ namespace XpBatteryEmulator
             // 4 bytes: index (int)
             // 400 bytes: dataref path (null-terminated, padded)
             byte[] message = new byte[413];
-            
+
             // Header
             byte[] header = Encoding.ASCII.GetBytes("RREF\0");
             Array.Copy(header, 0, message, 0, 5);
-            
+
             // Frequency (1 time per second = 1 Hz)
             byte[] frequency = BitConverter.GetBytes(1);
             Array.Copy(frequency, 0, message, 5, 4);
-            
+
             // Index
             byte[] indexBytes = BitConverter.GetBytes(index);
             Array.Copy(indexBytes, 0, message, 9, 4);
-            
+
             // Dataref path (null-terminated, rest padded with zeros)
             byte[] pathBytes = Encoding.ASCII.GetBytes(datarefPath);
             Array.Copy(pathBytes, 0, message, 13, Math.Min(pathBytes.Length, 400));
-            
+
             _udpClient.Send(message, message.Length, new IPEndPoint(_xplaneAddress, _xplanePort));
             _subscribedDatarefs[index] = datarefPath;
         }
@@ -108,7 +108,7 @@ namespace XpBatteryEmulator
 
                 // Try to receive updates
                 TryReceiveDatarefUpdates();
-                
+
                 // Return cached value if available
                 if (_datarefValues.TryGetValue(datarefPath, out float value))
                 {
@@ -134,11 +134,11 @@ namespace XpBatteryEmulator
                 {
                     var remoteEP = new IPEndPoint(IPAddress.Any, 0);
                     byte[] receiveData = _udpClient.Receive(ref remoteEP);
-                    
+
                     if (receiveData.Length >= 5)
                     {
                         string header = Encoding.ASCII.GetString(receiveData, 0, 4);
-                        
+
                         // RREF response format:
                         // 5 bytes: "RREF," or "RREFO"
                         // Then repeating blocks of 8 bytes:
@@ -151,12 +151,12 @@ namespace XpBatteryEmulator
                             {
                                 int idx = BitConverter.ToInt32(receiveData, offset);
                                 float val = BitConverter.ToSingle(receiveData, offset + 4);
-                                
+
                                 if (_subscribedDatarefs.TryGetValue(idx, out string? datarefPath))
                                 {
                                     _datarefValues[datarefPath] = val;
                                 }
-                                
+
                                 offset += 8;
                             }
                         }
@@ -181,19 +181,19 @@ namespace XpBatteryEmulator
                 // 4 bytes: value (float)
                 // 500 bytes: dataref path (null-terminated, padded)
                 byte[] message = new byte[509];
-                
+
                 // Header
                 byte[] header = Encoding.ASCII.GetBytes("DREF\0");
                 Array.Copy(header, 0, message, 0, 5);
-                
+
                 // Value
                 byte[] valueBytes = BitConverter.GetBytes(value);
                 Array.Copy(valueBytes, 0, message, 5, 4);
-                
+
                 // Dataref path (null-terminated, rest padded with zeros)
                 byte[] pathBytes = Encoding.ASCII.GetBytes(datarefPath);
                 Array.Copy(pathBytes, 0, message, 9, Math.Min(pathBytes.Length, 500));
-                
+
                 _udpClient.Send(message, message.Length, new IPEndPoint(_xplaneAddress, _xplanePort));
             }
             catch (Exception ex)
@@ -229,21 +229,21 @@ namespace XpBatteryEmulator
                 byte[] message = new byte[413];
                 byte[] header = Encoding.ASCII.GetBytes("RREF\0");
                 Array.Copy(header, 0, message, 0, 5);
-                
+
                 // Frequency = 0 to unsubscribe
                 byte[] frequency = BitConverter.GetBytes(0);
                 Array.Copy(frequency, 0, message, 5, 4);
-                
+
                 byte[] indexBytes = BitConverter.GetBytes(kvp.Key);
                 Array.Copy(indexBytes, 0, message, 9, 4);
-                
+
                 try
                 {
                     _udpClient.Send(message, message.Length, new IPEndPoint(_xplaneAddress, _xplanePort));
                 }
                 catch { }
             }
-            
+
             _udpClient?.Dispose();
         }
     }
@@ -281,7 +281,7 @@ namespace XpBatteryEmulator
             {
                 // Try to read battery voltage - if it exists and is positive, battery is present
                 var voltage = _datarefClient.RequestDataref($"{XPlaneDatarefClient.BATTERY_VOLTS}[{i}]", i);
-                
+
                 if (voltage.HasValue && voltage.Value > 0.1f) // Check for meaningful voltage
                 {
                     batteries.Add(new BatteryInfo
@@ -299,7 +299,7 @@ namespace XpBatteryEmulator
                 var voltage = _datarefClient.RequestDataref(XPlaneDatarefClient.BATTERY_VOLTS, 0);
                 System.Threading.Thread.Sleep(200);
                 voltage = _datarefClient.RequestDataref(XPlaneDatarefClient.BATTERY_VOLTS, 0);
-                
+
                 if (voltage.HasValue && voltage.Value > 0.1f)
                 {
                     batteries.Add(new BatteryInfo
@@ -392,13 +392,13 @@ namespace XpBatteryEmulator
             {
                 // Try with array index first
                 var current = _datarefClient.RequestDataref($"{XPlaneDatarefClient.BATTERY_AMPS_OUT}[{batteryIndex}]", batteryIndex);
-                
+
                 // If null, try without array index (single battery)
                 if (!current.HasValue && batteryIndex == 0)
                 {
                     current = _datarefClient.RequestDataref(XPlaneDatarefClient.BATTERY_AMPS_OUT, batteryIndex);
                 }
-                
+
                 return current ?? 0;
             }
             catch

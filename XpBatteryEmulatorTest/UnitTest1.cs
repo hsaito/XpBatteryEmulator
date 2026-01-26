@@ -136,7 +136,7 @@ namespace XpBatteryEmulatorTest
             }
 
             // Assert
-            Assert.True(simulator.CurrentState.TemperatureCelsius >= config.OverheatThresholdCelsius, 
+            Assert.True(simulator.CurrentState.TemperatureCelsius >= config.OverheatThresholdCelsius,
                 $"Temperature {simulator.CurrentState.TemperatureCelsius} should be >= {config.OverheatThresholdCelsius}");
             Assert.True(simulator.CurrentState.IsOverheating);
         }
