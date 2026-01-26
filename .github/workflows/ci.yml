@@ -1,0 +1,112 @@
+name: .NET CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        dotnet-version: ['10.0.x']
+      fail-fast: false
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ matrix.dotnet-version }}
+
+    - name: Display .NET version
+      run: dotnet --version
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Build solution
+      run: dotnet build --configuration Release --no-restore
+
+    - name: Run tests
+      run: dotnet test --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results-${{ matrix.os }}
+        path: '**/test-results.trx'
+
+  code-quality:
+    name: Code Quality Checks
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Check formatting
+      run: dotnet format --verify-no-changes --no-restore
+
+    - name: Build with warnings as errors
+      run: dotnet build --configuration Release --no-restore /warnaserror
+
+  package:
+    name: Package CLI Application
+    runs-on: windows-latest
+    needs: [build-and-test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Publish CLI (Windows x64)
+      run: dotnet publish XpBatteryEmulatorCli/XpBatteryEmulatorCli.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o ./publish/win-x64
+
+    - name: Publish CLI (Linux x64)
+      run: dotnet publish XpBatteryEmulatorCli/XpBatteryEmulatorCli.csproj -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o ./publish/linux-x64
+
+    - name: Publish CLI (macOS x64)
+      run: dotnet publish XpBatteryEmulatorCli/XpBatteryEmulatorCli.csproj -c Release -r osx-x64 --self-contained -p:PublishSingleFile=true -o ./publish/osx-x64
+
+    - name: Upload Windows build
+      uses: actions/upload-artifact@v4
+      with:
+        name: XpBatteryEmulatorCli-win-x64
+        path: ./publish/win-x64/*
+
+    - name: Upload Linux build
+      uses: actions/upload-artifact@v4
+      with:
+        name: XpBatteryEmulatorCli-linux-x64
+        path: ./publish/linux-x64/*
+
+    - name: Upload macOS build
+      uses: actions/upload-artifact@v4
+      with:
+        name: XpBatteryEmulatorCli-osx-x64
+        path: ./publish/osx-x64/*
