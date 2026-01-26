@@ -163,7 +163,7 @@ namespace XpBatteryEmulatorTest
         {
             // Arrange
             var mockClient = new MockXPlaneDatarefClient();
-            
+
             // Act
             mockClient.SetDataref("test/dataref", 123.45f, 0);
             var retrieved = mockClient.RequestDataref("test/dataref", 0);
@@ -178,7 +178,7 @@ namespace XpBatteryEmulatorTest
         {
             // Arrange
             var mockClient = new MockXPlaneDatarefClient();
-            
+
             // Act
             mockClient.SetDataref("test/array[0]", 10.0f, 0);
             mockClient.SetDataref("test/array[1]", 20.0f, 1);

@@ -64,7 +64,7 @@ namespace XpBatteryEmulatorCli
             {
                 simulator.UpdateBatteryState(100); // 100A current draw
                 System.Threading.Thread.Sleep(100); // 100ms per iteration
-                
+
                 if (i % 10 == 0)
                 {
                     Console.WriteLine($"Time: {i}s");
@@ -94,7 +94,7 @@ namespace XpBatteryEmulatorCli
         static async Task RunLiveMode(XPlaneDatarefClient datarefClient)
         {
             Console.WriteLine("Testing connection to X-Plane...");
-            
+
             if (!datarefClient.TestConnection())
             {
                 Console.WriteLine("WARNING: Could not connect to X-Plane.");
@@ -110,14 +110,14 @@ namespace XpBatteryEmulatorCli
             // Discover batteries
             Console.WriteLine("Discovering batteries in aircraft...");
             var discovery = new BatteryConfigurationDiscovery(datarefClient);
-            
+
             // Try to read a test dataref first to verify connection
             Console.WriteLine("Testing dataref communication...");
             var testVoltage = datarefClient.RequestDataref("sim/cockpit2/electrical/battery_volts[0]", 0);
             System.Threading.Thread.Sleep(500);
             testVoltage = datarefClient.RequestDataref("sim/cockpit2/electrical/battery_volts[0]", 0);
             Console.WriteLine($"Test voltage read: {(testVoltage.HasValue ? $"{testVoltage.Value}V" : "No response")}");
-            
+
             var batteries = discovery.DiscoverBatteries();
 
             if (batteries.Count == 0)
