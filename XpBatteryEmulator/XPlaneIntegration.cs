@@ -363,9 +363,12 @@ namespace XpBatteryEmulator
         {
             DateTime now = DateTime.UtcNow;
             float deltaTimeSeconds = (float)(now - _lastSyncTime).TotalSeconds;
+            // Ensure we always advance by a minimal timestep so the first call runs
+            if (deltaTimeSeconds < 0.001f)
+            {
+                deltaTimeSeconds = 0.001f;
+            }
             _lastSyncTime = now;
-
-            if (deltaTimeSeconds < 0.001f) return; // Prevent division by zero
 
             foreach (var kvp in _simulators)
             {
