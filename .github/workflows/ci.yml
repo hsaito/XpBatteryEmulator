@@ -39,7 +39,7 @@ jobs:
       run: dotnet test --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
 
     - name: Upload test results
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       if: always()
       with:
         name: test-results-${{ matrix.os }}
@@ -100,7 +100,7 @@ jobs:
       run: dotnet publish XpBatteryEmulatorCli/XpBatteryEmulatorCli.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -o ./publish/${{ matrix.rid }}
 
     - name: Upload build
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: XpBatteryEmulatorCli-${{ matrix.rid }}
         path: ./publish/${{ matrix.rid }}/*
